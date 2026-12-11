@@ -1,9 +1,9 @@
 [package]
 name = "trace-var-example"
 version = "0.0.0"
-authors = ["David Tolnay <dtolnay@gmail.com>"]
+authors = { workspace = true }
 edition = "2024"
 publish = false
 
 [dependencies]
-trace-var = { path = "../trace-var" }
+trace-var = { workspace = true }

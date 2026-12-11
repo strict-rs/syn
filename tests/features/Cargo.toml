@@ -1,7 +1,7 @@
 [package]
 name = "syn-test-suite"
 version = "0.0.0"
-authors = ["David Tolnay <dtolnay@gmail.com>"]
+authors = { workspace = true }
 edition = "2024"
 publish = false
 
@@ -9,7 +9,7 @@ publish = false
 path = "lib.rs"
 
 [dependencies]
-build-alert = "0.1"
+build-alert = { workspace = true }
 
 [features]
 all-features = []

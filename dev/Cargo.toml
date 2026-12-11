@@ -1,7 +1,7 @@
 [package]
 name = "syn-dev"
 version = "0.0.0"
-authors = ["David Tolnay <dtolnay@gmail.com>"]
+authors = { workspace = true }
 edition = "2024"
 publish = false
 
@@ -19,4 +19,4 @@ quote = "1"
 [dependencies.syn]
 default-features = false
 features = ["extra-traits", "full", "parsing", "proc-macro"]
-path = ".."
+workspace = true

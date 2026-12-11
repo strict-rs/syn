@@ -1,7 +1,7 @@
 [package]
 name = "syn"
-version = "3.0.10"
-authors = ["David Tolnay <dtolnay@gmail.com>"]
+version = { workspace = true }
+authors = { workspace = true }
 categories = ["development-tools::procedural-macro-helpers", "parser-implementations"]
 description = "Parser for Rust source code"
 documentation = "https://docs.rs/syn"
@@ -16,7 +16,7 @@ include = [
     "/tests/**",
 ]
 keywords = ["macros", "syn"]
-license = "MIT OR Apache-2.0"
+license = { workspace = true }
 repository = "https://github.com/dtolnay/syn"
 rust-version = "1.71"
 
@@ -37,23 +37,27 @@ test = ["syn-test-suite/all-features"]
 [dependencies]
 proc-macro2 = { version = "1.0.91", default-features = false }
 quote = { version = "1.0.35", optional = true, default-features = false }
-unicode-ident = "1"
+unicode-ident = { workspace = true }
 
 [dev-dependencies]
-anyhow = "1"
-automod = "1"
-insta = "1"
-ref-cast = "1"
-rustversion = "1"
-syn-test-suite = { version = "0", path = "tests/features" }
-termcolor = "1"
+anyhow = { workspace = true }
+automod = { workspace = true }
+insta = { workspace = true }
+ref-cast = { workspace = true }
+rustversion = { workspace = true }
+syn-test-suite = { workspace = true }
+termcolor = { workspace = true }
 
 [target.'cfg(not(miri))'.dev-dependencies]
-flate2 = "1"
-rayon = "1"
-reqwest = { version = "0.13", features = ["blocking"] }
-tar = "0.4.16"
-walkdir = "3"
+flate2 = { workspace = true }
+rayon = { workspace = true }
+reqwest = { workspace = true }
+tar = { workspace = true }
+walkdir = { workspace = true }
+
+[workspace.dependencies.syn]
+default-features = false
+path = "./"
 
 [[bench]]
 name = "rust"
@@ -81,7 +85,7 @@ rustdoc-args = [
 features = ["full", "visit", "visit-mut", "fold", "extra-traits"]
 
 [workspace]
-members = [
+members = ["./",
     "dev",
     "examples/dump-syntax",
     "examples/heapsize/example",
@@ -93,3 +97,30 @@ members = [
     "examples/trace-var/trace-var",
     "tests/features",
 ]
+[workspace.package]
+repository = "https://github.com/strict-rs/syn"
+authors = ["David Tolnay <dtolnay@gmail.com>"]
+license = "MIT OR Apache-2.0"
+version = "3.0.10"
+
+[workspace.dependencies]
+anyhow = "1"
+automod = "1"
+build-alert = "0.1"
+colored = "3"
+flate2 = "1"
+heapsize = { path = "examples/heapsize/heapsize" }
+heapsize_derive = { path = "examples/heapsize/heapsize_derive" }
+insta = "1"
+lazy_static = { path = "examples/lazy-static/lazy-static" }
+rayon = "1"
+ref-cast = "1"
+regex = "1"
+reqwest = { version = "0.13", features = ["blocking"] }
+rustversion = "1"
+syn-test-suite = { version = "0", path = "tests/features" }
+tar = "0.4.16"
+termcolor = "1"
+trace-var = { path = "examples/trace-var/trace-var" }
+unicode-ident = "1"
+walkdir = "3"
