@@ -2,8 +2,9 @@
 name = "trace-var-example"
 version = "0.0.0"
 authors = { workspace = true }
-edition = "2024"
+edition = { workspace = true }
 publish = false
+rust-version = { workspace = true }
 
 [dependencies]
 trace-var = { workspace = true }
