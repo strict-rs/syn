@@ -107,10 +107,10 @@ use core::fmt::{self, Debug};
 #[cfg(feature = "extra-traits")]
 use core::hash::{Hash, Hasher};
 use core::ops::{Deref, DerefMut};
-use proc_macro2::extra::DelimSpan;
 use proc_macro2::Span;
 #[cfg(feature = "printing")]
 use proc_macro2::TokenStream;
+use proc_macro2::extra::DelimSpan;
 #[cfg(any(feature = "parsing", feature = "printing"))]
 use proc_macro2::{Delimiter, Ident};
 #[cfg(feature = "parsing")]

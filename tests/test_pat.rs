@@ -10,10 +10,10 @@ mod snapshot;
 mod debug;
 
 use proc_macro2::{Delimiter, Group, TokenStream, TokenTree};
-use quote::{quote, ToTokens as _};
+use quote::{ToTokens as _, quote};
 use syn::parse::Parser;
 use syn::punctuated::Punctuated;
-use syn::{parse_quote, token, Item, Pat, PatTuple, Stmt, Token};
+use syn::{Item, Pat, PatTuple, Stmt, Token, parse_quote, token};
 
 #[test]
 fn test_pat_ident() {

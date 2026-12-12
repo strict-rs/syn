@@ -197,8 +197,8 @@ use rustc_ast::tokenstream::{
     AttrsTarget, DelimSpacing, DelimSpan, LazyTokenStream, Spacing, TokenStream, TokenTree,
 };
 use rustc_data_structures::packed::Pu128;
-use rustc_span::symbol::{sym, ByteSymbol, Ident, Symbol};
-use rustc_span::{ErrorGuaranteed, LocalExpnId, Span, Spanned, SyntaxContext, DUMMY_SP};
+use rustc_span::symbol::{ByteSymbol, Ident, Symbol, sym};
+use rustc_span::{DUMMY_SP, ErrorGuaranteed, LocalExpnId, Span, Spanned, SyntaxContext};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hash};

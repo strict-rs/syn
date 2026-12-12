@@ -1,5 +1,6 @@
 [package]
 name = "syn"
+publish = ["strict"]
 version = { workspace = true }
 authors = { workspace = true }
 categories = ["development-tools::procedural-macro-helpers", "parser-implementations"]
@@ -8,6 +9,7 @@ documentation = "https://docs.rs/syn"
 edition = { workspace = true }
 include = [
     "/benches/**",
+    "/build.rs",
     "/Cargo.toml",
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
@@ -58,20 +60,8 @@ walkdir = { workspace = true }
 [workspace.dependencies.syn]
 default-features = false
 path = "."
-version = "3.0.10"
-
-[patch."https://github.com/strict-rs/syn"]
-dump-syntax = { path = "examples/dump-syntax" }
-heapsize = { path = "examples/heapsize/heapsize" }
-heapsize-example = { path = "examples/heapsize/example" }
-heapsize_derive = { path = "examples/heapsize/heapsize_derive" }
-lazy-static-example = { path = "examples/lazy-static/example" }
-lazy_static = { path = "examples/lazy-static/lazy-static" }
-syn = { path = "." }
-syn-dev = { path = "dev" }
-syn-test-suite = { path = "tests/features" }
-trace-var = { path = "examples/trace-var/trace-var" }
-trace-var-example = { path = "examples/trace-var/example" }
+version = "3.0.11"
+registry = "strict"
 
 [[bench]]
 name = "rust"
@@ -116,7 +106,7 @@ resolver = "3"
 repository = "https://github.com/strict-rs/syn"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
 license = "MIT OR Apache-2.0"
-version = "3.0.10"
+version = "3.0.11"
 edition = "2024"
 rust-version = "1.100"
 
@@ -135,7 +125,7 @@ ref-cast = "1"
 regex = "1"
 reqwest = { version = "0.13", features = ["blocking"] }
 rustversion = "1"
-syn-test-suite = { version = "0", path = "tests/features" }
+syn-test-suite = { path = "tests/features" }
 tar = "0.4.46"
 termcolor = "1"
 trace-var = { path = "examples/trace-var/trace-var" , version = "0.0.0" }

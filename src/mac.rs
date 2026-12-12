@@ -4,12 +4,12 @@ use crate::error::Result;
 use crate::parse::{Parse, ParseStream, Parser};
 use crate::path::Path;
 use crate::token::{Brace, Bracket, Paren};
-use proc_macro2::extra::DelimSpan;
 #[cfg(feature = "parsing")]
 use proc_macro2::Delimiter;
 use proc_macro2::TokenStream;
 #[cfg(feature = "parsing")]
 use proc_macro2::TokenTree;
+use proc_macro2::extra::DelimSpan;
 
 ast_struct! {
     /// A macro invocation: `println!("{}", mac)`.
@@ -172,7 +172,7 @@ pub(crate) fn parse_delimiter(input: ParseStream) -> Result<(MacroDelimiter, Tok
 #[cfg(feature = "parsing")]
 pub(crate) mod parsing {
     use crate::error::Result;
-    use crate::mac::{parse_delimiter, Macro};
+    use crate::mac::{Macro, parse_delimiter};
     use crate::parse::{Parse, ParseStream};
     use crate::path::Path;
 

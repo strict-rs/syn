@@ -10,7 +10,7 @@ mod snapshot;
 mod debug;
 
 use syn::punctuated::Punctuated;
-use syn::{parse_quote, Attribute, Field, Lit, Pat, Stmt, Token};
+use syn::{Attribute, Field, Lit, Pat, Stmt, Token, parse_quote};
 
 #[test]
 fn test_attribute() {

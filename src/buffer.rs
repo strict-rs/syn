@@ -5,8 +5,8 @@
 // Syn, and caution should be used when editing it. The public-facing interface
 // is 100% safe but the implementation is fragile internally.
 
-use crate::ext::TokenStreamExt as _;
 use crate::Lifetime;
+use crate::ext::TokenStreamExt as _;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 use core::cmp::Ordering;

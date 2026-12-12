@@ -1,6 +1,6 @@
 [package]
 name         = "stask"
-version = "3.0.10"
+version = "3.0.11"
 edition = "2024"
 rust-version = "1.100"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
@@ -403,6 +403,11 @@ ref_binding_to_reference                 = "allow"   # contradicts pattern_type_
 blanket_clippy_restriction_lints         = "allow"   # we intentionally enable restriction individually
 
 [dependencies]
-template-stask = { version = "0.6", git = "https://github.com/earthlings-dev/template-rs.git", branch = "main" }
+template-stask = { version = "0.6.2", registry = "strict" }
+
+[patch.crates-io]
+proc-macro2 = { version = "=1.0.108", registry = "strict" }
+quote = { version = "=1.0.48", registry = "strict" }
+syn = { version = "=3.0.11", registry = "strict" }
 
 [workspace]

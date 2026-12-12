@@ -63,8 +63,8 @@ mod librustc_parse {
     use rustc_errors::{DiagCtxt, DiagInner};
     use rustc_parse::lexer::StripTokens;
     use rustc_session::parse::ParseSess;
-    use rustc_span::source_map::{FilePathMapping, SourceMap};
     use rustc_span::FileName;
+    use rustc_span::source_map::{FilePathMapping, SourceMap};
     use std::path::Path;
     use std::sync::Arc;
 

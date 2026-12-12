@@ -4,8 +4,8 @@
     clippy::uninlined_format_args
 )]
 
-use syn::punctuated::{Pair, Punctuated};
 use syn::Token;
+use syn::punctuated::{Pair, Punctuated};
 
 macro_rules! punctuated {
     ($($e:expr,)+) => {{

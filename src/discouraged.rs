@@ -2,12 +2,12 @@
 
 use crate::buffer::Cursor;
 use crate::error::Result;
-use crate::parse::{inner_unexpected, ParseBuffer, Unexpected};
+use crate::parse::{ParseBuffer, Unexpected, inner_unexpected};
 use alloc::rc::Rc;
 use core::cell::Cell;
 use core::mem;
-use proc_macro2::extra::DelimSpan;
 use proc_macro2::Delimiter;
+use proc_macro2::extra::DelimSpan;
 
 /// Extensions to the `ParseStream` API to support speculative parsing.
 pub trait Speculative: private::Sealed {

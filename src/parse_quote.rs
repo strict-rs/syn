@@ -159,10 +159,10 @@ impl<T: Parse> ParseQuote for T {
 // Any other types that we want `parse_quote!` to be able to parse.
 
 use crate::punctuated::Punctuated;
-#[cfg(any(feature = "full", feature = "derive"))]
-use crate::{attr, Attribute, Expr, Field, FieldModifiers, Ident, Type, Visibility};
 #[cfg(feature = "full")]
 use crate::{Arm, Block, Pat, Safety, Stmt};
+#[cfg(any(feature = "full", feature = "derive"))]
+use crate::{Attribute, Expr, Field, FieldModifiers, Ident, Type, Visibility, attr};
 
 #[cfg(any(feature = "full", feature = "derive"))]
 impl ParseQuote for Attribute {

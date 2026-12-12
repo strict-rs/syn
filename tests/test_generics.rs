@@ -13,8 +13,8 @@ mod debug;
 
 use quote::quote;
 use syn::{
-    parse_quote, DeriveInput, GenericParam, Generics, ItemFn, Lifetime, LifetimeParam,
-    TypeParamBound, WhereClause, WherePredicate,
+    DeriveInput, GenericParam, Generics, ItemFn, Lifetime, LifetimeParam, TypeParamBound,
+    WhereClause, WherePredicate, parse_quote,
 };
 
 #[test]

@@ -10,9 +10,9 @@ mod snapshot;
 mod debug;
 
 use proc_macro2::{Delimiter, Group, Ident, Punct, Spacing, Span, TokenStream, TokenTree};
-use quote::{quote, ToTokens as _};
+use quote::{ToTokens as _, quote};
 use syn::punctuated::Punctuated;
-use syn::{parse_quote, token, Token, Type, TypeTuple};
+use syn::{Token, Type, TypeTuple, parse_quote, token};
 
 #[test]
 fn test_mut_self() {

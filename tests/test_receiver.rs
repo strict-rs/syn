@@ -9,7 +9,7 @@ mod snapshot;
 
 mod debug;
 
-use syn::{parse_quote, TraitItemFn};
+use syn::{TraitItemFn, parse_quote};
 
 #[test]
 fn test_by_value() {

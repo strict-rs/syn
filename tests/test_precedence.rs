@@ -206,7 +206,7 @@ fn librustc_parenthesize(mut librustc_expr: Box<ast::Expr>) -> Box<ast::Expr> {
         ExprKind, GenericArg, GenericBound, Local, LocalKind, Pat, PatKind, PolyTraitRef, Stmt,
         StmtKind, StructExpr, StructRest, TraitBoundModifiers, Ty,
     };
-    use rustc_ast::mut_visit::{walk_flat_map_assoc_item, walk_pat, MutVisitor};
+    use rustc_ast::mut_visit::{MutVisitor, walk_flat_map_assoc_item, walk_pat};
     use rustc_ast::visit::{AssocCtxt, BoundKind};
     use rustc_data_structures::flat_map_in_place::FlatMapInPlace;
     use rustc_data_structures::smallvec::SmallVec;
@@ -386,9 +386,9 @@ fn librustc_parenthesize(mut librustc_expr: Box<ast::Expr>) -> Box<ast::Expr> {
 }
 
 fn syn_parenthesize(syn_expr: syn::Expr) -> syn::Expr {
-    use syn::fold::{fold_expr, fold_generic_argument, fold_pat, Fold};
+    use syn::fold::{Fold, fold_expr, fold_generic_argument, fold_pat};
     use syn::{
-        token, BinOp, Expr, ExprParen, GenericArgument, Lit, MetaNameValue, Pat, Stmt, Type,
+        BinOp, Expr, ExprParen, GenericArgument, Lit, MetaNameValue, Pat, Stmt, Type, token,
     };
 
     struct FullyParenthesize;
@@ -484,8 +484,8 @@ fn syn_parenthesize(syn_expr: syn::Expr) -> syn::Expr {
 }
 
 fn make_parens_invisible(expr: syn::Expr) -> syn::Expr {
-    use syn::fold::{fold_expr, fold_stmt, Fold};
-    use syn::{token, Expr, ExprGroup, ExprParen, Stmt};
+    use syn::fold::{Fold, fold_expr, fold_stmt};
+    use syn::{Expr, ExprGroup, ExprParen, Stmt, token};
 
     struct MakeParensInvisible;
 
@@ -524,7 +524,7 @@ fn make_parens_invisible(expr: syn::Expr) -> syn::Expr {
 
 /// Walk through a crate collecting all expressions we can find in it.
 fn collect_exprs(file: syn::File) -> Vec<syn::Expr> {
-    use syn::fold::{fold_pat, Fold};
+    use syn::fold::{Fold, fold_pat};
     use syn::{ConstParam, Expr, Pat, Path};
 
     struct CollectExprs(Vec<Expr>);

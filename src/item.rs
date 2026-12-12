@@ -2775,7 +2775,7 @@ pub(crate) mod parsing {
                     return Ok(TraitItem::Verbatim(verbatim::between(
                         begin,
                         input.cursor(),
-                    )))
+                    )));
                 }
             }
 

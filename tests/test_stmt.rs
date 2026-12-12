@@ -12,7 +12,7 @@ mod snapshot;
 mod debug;
 
 use proc_macro2::{Delimiter, Group, Ident, Punct, Spacing, Span, TokenStream, TokenTree};
-use quote::{quote, ToTokens as _};
+use quote::{ToTokens as _, quote};
 use syn::parse::Parser as _;
 use syn::{Block, Stmt};
 

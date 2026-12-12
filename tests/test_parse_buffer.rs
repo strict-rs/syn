@@ -4,7 +4,7 @@ use proc_macro2::{Delimiter, Group, Ident, Punct, Spacing, TokenStream, TokenTre
 use std::panic;
 use syn::parse::discouraged::Speculative as _;
 use syn::parse::{Parse, ParseStream, Parser, Result};
-use syn::{parenthesized, Token};
+use syn::{Token, parenthesized};
 
 #[test]
 #[should_panic(expected = "fork was not derived from the advancing parse stream")]

@@ -5,7 +5,7 @@ use quote::quote;
 use syn::ext::IdentExt as _;
 use syn::parse::discouraged::AnyDelimiter;
 use syn::parse::{ParseStream, Parser as _, Result};
-use syn::{parenthesized, token, Ident, Lifetime, Token};
+use syn::{Ident, Lifetime, Token, parenthesized, token};
 
 #[test]
 fn test_peek_punct() {

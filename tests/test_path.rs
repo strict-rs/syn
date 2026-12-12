@@ -10,8 +10,8 @@ mod snapshot;
 mod debug;
 
 use proc_macro2::{Delimiter, Group, Ident, Punct, Spacing, Span, TokenStream, TokenTree};
-use quote::{quote, ToTokens};
-use syn::{parse_quote, Expr, Type, TypePath};
+use quote::{ToTokens, quote};
+use syn::{Expr, Type, TypePath, parse_quote};
 
 #[test]
 fn parse_interpolated_leading_component() {
