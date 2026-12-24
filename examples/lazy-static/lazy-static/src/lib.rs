@@ -6,18 +6,7 @@ use syn::parse::{Parse, ParseStream, Result};
 use syn::spanned::Spanned;
 use syn::{Expr, Ident, Token, Type, Visibility, parse_macro_input};
 
-/// Parses the following syntax, which aligns with the input of the real
-/// `lazy_static` crate.
-///
-///     lazy_static! {
-///         $VISIBILITY static ref $NAME: $TYPE = $EXPR;
-///     }
-///
-/// For example:
-///
-///     lazy_static! {
-///         static ref USERNAME: Regex = Regex::new("^[a-z0-9_-]{3,16}$").unwrap();
-///     }
+/// Parses one `$VISIBILITY static ref $NAME: $TYPE = $EXPR;` declaration inside `lazy_static! { ... }`. Visibility is optional.
 struct LazyStatic {
     visibility: Visibility,
     name: Ident,
@@ -45,6 +34,75 @@ impl Parse for LazyStatic {
     }
 }
 
+/// Initializes a shared value on its first dereference. Subsequent accesses borrow the same value.
+///
+/// This example implements the single-declaration form of the `lazy_static` crate's syntax. Storing the result of `Regex::new` lets each caller inspect a compilation error.
+///
+/// ```
+/// use lazy_static::lazy_static;
+/// use regex::Regex;
+///
+/// lazy_static! {
+///     static ref USERNAME: Result<Regex, regex::Error> = Regex::new("^[a-z0-9_-]{3,16}$");
+/// }
+///
+/// fn validate(name: &str) -> Result<bool, &'static regex::Error> {
+///     USERNAME.as_ref().map(|pattern| pattern.is_match(name))
+/// }
+///
+/// # fn main() -> Result<(), impl std::fmt::Debug> {
+/// let accepted = validate("fergie");
+/// let rejected = validate("will.i.am");
+/// # match (accepted, rejected) {
+/// #     (Ok(true), Ok(false)) => Ok(()),
+/// #     observed => Err(observed),
+/// # }
+/// # }
+/// ```
+///
+/// The initializer runs once even when the value is read twice.
+///
+/// ```
+/// use lazy_static::lazy_static;
+/// use std::sync::atomic::{AtomicUsize, Ordering};
+///
+/// static CALLS: AtomicUsize = AtomicUsize::new(0);
+/// lazy_static! {
+///     pub static ref FIRST: usize = CALLS.fetch_add(1, Ordering::Relaxed);
+/// }
+///
+/// # fn main() -> Result<(), impl std::fmt::Debug> {
+/// let before = CALLS.load(Ordering::Relaxed);
+/// let first = *FIRST;
+/// let second = *FIRST;
+/// let after = CALLS.load(Ordering::Relaxed);
+/// # match (before, first, second, after) {
+/// #     (0, 0, 0, 1) => Ok(()),
+/// #     observed => Err(observed),
+/// # }
+/// # }
+/// ```
+///
+/// The macro rejects a unit literal as the initializer.
+///
+/// ```compile_fail
+/// use lazy_static::lazy_static;
+///
+/// lazy_static! {
+///     static ref UNIT: () = ();
+/// }
+/// ```
+///
+/// The declared type must implement [`Sync`] because multiple threads can borrow the value.
+///
+/// ```compile_fail,E0277
+/// use lazy_static::lazy_static;
+/// use std::cell::Cell;
+///
+/// lazy_static! {
+///     static ref COUNTER: Cell<usize> = Cell::new(0);
+/// }
+/// ```
 #[proc_macro]
 pub fn lazy_static(input: TokenStream) -> TokenStream {
     let LazyStatic {

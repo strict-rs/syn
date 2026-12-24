@@ -69,8 +69,8 @@
 //! proc-macro = true
 //!
 //! [dependencies]
-//! syn = "3"
-//! quote = "1"
+//! syn = { version = "3.0.13", registry = "cargo-upgrade" }
+//! quote = { version = "1.0.50", registry = "cargo-upgrade" }
 //! ```
 //!
 //! ```
@@ -722,8 +722,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["fold", "full"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["fold", "full"] }
     ///
     /// use quote::quote;
     /// use syn::fold::{fold_expr, Fold};
@@ -804,8 +804,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["full", "visit"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["full", "visit"] }
     ///
     /// use quote::quote;
     /// use syn::visit::{self, Visit};
@@ -924,8 +924,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["full", "visit-mut"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["full", "visit-mut"] }
     ///
     /// use quote::quote;
     /// use syn::visit_mut::{self, VisitMut};

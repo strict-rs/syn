@@ -6,15 +6,7 @@ use syn::parse::{Parse, ParseStream, Result};
 use syn::punctuated::Punctuated;
 use syn::{BinOp, Expr, Ident, ItemFn, Local, Pat, Stmt, Token, parse_macro_input, parse_quote};
 
-/// Parses a list of variable names separated by commas.
-///
-///     a, b, c
-///
-/// This is how the compiler passes in arguments to our attribute -- it is
-/// everything inside the delimiters after the attribute name.
-///
-///     #[trace_var(a, b, c)]
-///                 ^^^^^^^
+/// Parses the comma-separated identifiers inside the attribute's delimiters. For `#[trace_var(a, b, c)]`, the compiler passes `a, b, c` as the argument stream.
 struct Args {
     vars: Set<Ident>,
 }
@@ -53,14 +45,7 @@ impl Args {
         }
     }
 
-    /// Produces an expression that assigns the right-hand side to the left-hand
-    /// side and then prints the value.
-    ///
-    ///     // Before
-    ///     VAR = INIT
-    ///
-    ///     // After
-    ///     { VAR = INIT; println!("VAR = {:?}", VAR); }
+    /// Rewrites `VAR = INIT` as `{ VAR = INIT; println!("VAR = {:?}", VAR); }`. A compound assignment keeps its original operator so the trace shows the updated value.
     fn assign_and_print(&mut self, left: Expr, op: &dyn ToTokens, right: Expr) -> Expr {
         let right = fold::fold_expr(self, right);
         parse_quote!({
@@ -69,14 +54,7 @@ impl Args {
         })
     }
 
-    /// Produces a let-binding that assigns the right-hand side to the left-hand
-    /// side and then prints the value.
-    ///
-    ///     // Before
-    ///     let VAR = INIT;
-    ///
-    ///     // After
-    ///     let VAR = { let VAR = INIT; println!("VAR = {:?}", VAR); VAR };
+    /// Rewrites `let VAR = INIT;` as `let VAR = { let VAR = INIT; println!("VAR = {:?}", VAR); VAR };`. The inner binding evaluates the initializer once and passes the value to the outer binding.
     fn let_and_print(&mut self, local: Local) -> Stmt {
         let Local { pat, init, .. } = local;
         let init = self.fold_expr(*init.unwrap().expr);
@@ -158,12 +136,13 @@ fn is_assign_op(op: BinOp) -> bool {
     )
 }
 
-/// Attribute to print the value of the given variables each time they are
-/// reassigned.
+/// Prints selected variables after an initialized `let` binding, assignment, or compound assignment. Pass the variable names as comma-separated identifiers.
 ///
-/// # Example
+/// The first line is `p = 1`. Each iteration then prints the new product and the decremented value of `n`.
 ///
 /// ```
+/// use trace_var::trace_var;
+///
 /// #[trace_var(p, n)]
 /// fn factorial(mut n: u64) -> u64 {
 ///     let mut p = 1;
@@ -172,6 +151,52 @@ fn is_assign_op(op: BinOp) -> bool {
 ///         n -= 1;
 ///     }
 ///     p
+/// }
+///
+/// # fn main() -> Result<(), impl std::fmt::Debug> {
+/// let product = factorial(8);
+/// # match (product, factorial(0)) {
+/// #     (40320, 1) => Ok(()),
+/// #     observed => Err(observed),
+/// # }
+/// # }
+/// ```
+///
+/// Only traced values need to implement [`Debug`](std::fmt::Debug). This prints `state = "pending"` followed by `state = "ready"` and leaves the job itself untraced.
+///
+/// ```
+/// use trace_var::trace_var;
+///
+/// struct Job;
+///
+/// #[trace_var(state)]
+/// fn prepare() -> (Job, &'static str) {
+///     let job = Job;
+///     let mut state = "pending";
+///     state = "ready";
+///     (job, state)
+/// }
+///
+/// # fn main() -> Result<(), &'static str> {
+/// let (job, state) = prepare();
+/// # match (job, state) {
+/// #     (Job, "ready") => Ok(()),
+/// #     (Job, other) => Err(other),
+/// # }
+/// # }
+/// ```
+///
+/// Selecting `job` requires a debug representation for `Job`.
+///
+/// ```compile_fail,E0277
+/// use trace_var::trace_var;
+///
+/// struct Job;
+///
+/// #[trace_var(job)]
+/// fn prepare() -> Job {
+///     let job = Job;
+///     job
 /// }
 /// ```
 #[proc_macro_attribute]

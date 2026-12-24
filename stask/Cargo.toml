@@ -1,6 +1,6 @@
 [package]
 name         = "stask"
-version = "3.0.11"
+version = "3.0.13"
 edition = "2024"
 rust-version = "1.100"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
@@ -403,11 +403,26 @@ ref_binding_to_reference                 = "allow"   # contradicts pattern_type_
 blanket_clippy_restriction_lints         = "allow"   # we intentionally enable restriction individually
 
 [dependencies]
-template-stask = { version = "0.6.2", registry = "strict" }
+template-stask = { version = "0.17.1", registry = "cargo-strict" }
+
+[dev-dependencies]
+template-core = { version = "0.17.1", registry = "cargo-strict" }
+strict-test-support = { version = "0.5.2", registry = "cargo-strict" }
 
 [patch.crates-io]
-proc-macro2 = { version = "=1.0.108", registry = "strict" }
-quote = { version = "=1.0.48", registry = "strict" }
-syn = { version = "=3.0.11", registry = "strict" }
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { path = ".." }
+thiserror = { version = "2.1.1", registry = "cargo-strict" }
+
+[patch.cargo-upgrade]
+syn = { path = ".." }
+
+[patch.strict]
+logos = { version = "0.17.1", registry = "cargo-strict" }
+thiserror = { version = "2.1.1", registry = "cargo-strict" }
+parking_lot = { version = "0.13.4", registry = "cargo-upgrade" }
+taplo = { version = "0.16.2", registry = "cargo-strict" }
 
 [workspace]
+resolver = "3"

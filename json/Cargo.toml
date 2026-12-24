@@ -1,5 +1,6 @@
 [package]
 name = "syn-codegen"
+publish = false
 version = "0.4.2"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
 categories = ["development-tools::procedural-macro-helpers"]
@@ -9,7 +10,7 @@ edition = "2024"
 keywords = ["syn"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/dtolnay/syn"
-rust-version = "1.85"
+rust-version = "1.100"
 
 [features]
 default = ["serde"]
@@ -35,3 +36,10 @@ rustdoc-args = [
 ]
 
 [workspace]
+resolver = "3"
+
+# Build serde_derive against the parser in this checkout.
+[patch.crates-io]
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { path = ".." }

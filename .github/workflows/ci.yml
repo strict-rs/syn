@@ -10,6 +10,8 @@ permissions:
   contents: read
 
 env:
+  CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+  CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
   RUSTFLAGS: -Dwarnings
 
 jobs:
@@ -27,13 +29,44 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: llvm-tools, rustc-dev
+      - run: cargo check --workspace --all-features --all-targets
+      # The layout tests require proc-macro2 without dump-syntax's span-locations.
       - run: cargo test --all-features --release --tests
+      - run: cargo test --workspace --exclude syn --all-features --release --tests
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: Cargo.lock
           path: Cargo.lock
         continue-on-error: true
+
+  stable-library:
+    name: Stable library
+    needs: pre_ci
+    if: needs.pre_ci.outputs.continue
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo check --lib --all-features
+      - run: cargo test --lib --all-features
+      - run: cargo test --doc --all-features
+
+  runner:
+    name: Private extension runner
+    needs: pre_ci
+    if: needs.pre_ci.outputs.continue
+    runs-on: ubuntu-latest
+    env:
+      CARGO_REGISTRIES_CARGO_STRICT_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_STRICT_TOKEN }}
+      CARGO_REGISTRIES_STRICT_TOKEN: ${{ secrets.CARGO_REGISTRIES_STRICT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo --config .github/registries.toml clippy --manifest-path stask/Cargo.toml --all-features --all-targets
+      - run: cargo --config .github/registries.toml test --manifest-path stask/Cargo.toml --all-features
 
   build:
     name: ${{matrix.name || format('Rust {0}', matrix.rust)}}
@@ -43,8 +76,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rust: [stable, beta, 1.85.0, 1.71.0]
+        rust: [stable, beta]
         include:
+          - rust: 1.100.0
+          - rust: 1.100.0
+            name: Minimum Rust consumer
+            manifest: --manifest-path=tests/crate/Cargo.toml
           - rust: nightly
             components: rustc-dev
           - rust: nightly
@@ -60,7 +97,7 @@ jobs:
             name: Windows
             os: windows
     env:
-      manifest_path: ${{matrix.rust == '1.71.0' && '--manifest-path=tests/crate/Cargo.toml' || ''}}
+      manifest_path: ${{matrix.manifest || ''}}
       target: ${{matrix.target && format('--target={0}', matrix.target)}}
     timeout-minutes: 45
     steps:
@@ -87,7 +124,7 @@ jobs:
       - run: cargo check ${{env.manifest_path}} ${{env.target}} --no-default-features --features 'full fold visit visit-mut parsing printing'
       - if: matrix.components == 'rustc-dev'
         run: cargo check --benches --all-features --release
-      - if: matrix.rust != '1.71.0'
+      - if: matrix.manifest == ''
         run: cargo check ${{env.target}} --manifest-path json/Cargo.toml --no-default-features
 
   examples:
@@ -118,7 +155,7 @@ jobs:
       - uses: dtolnay/install@cargo-docs-rs
       - run: cargo docs-rs
       - run: cargo docs-rs --manifest-path json/Cargo.toml
-      - run: cargo test --all-features --doc
+      - run: cargo test --workspace --all-features --doc
 
   codegen:
     name: Codegen
@@ -129,6 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path codegen/Cargo.toml
       - run: cargo run --manifest-path codegen/Cargo.toml
       - run: git diff --exit-code
 

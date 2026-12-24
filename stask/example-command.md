@@ -8,14 +8,14 @@ This example adds `just x release-notes -- --since <REF>` without changing the `
 
 ## Add the parser dependency
 
-The root `[workspace.dependencies]` declares `template-stask`. Declare `bpaf`, `thiserror` and `template-core` there as well, then add all four to the `stask` dependencies. `bpaf` builds the parser, `template-core` renders the handler's output, and `thiserror` derives the typed registration errors.
+Extend `[dependencies]` in the independent `stask/Cargo.toml`. Keep `publish = false` on the runner. Use the same `bpaf` and `template-core` sources as `template-stask` so the parser and handler share types with the runner. Use `thiserror` for typed registration errors. Check the selected versions on `cargo-strict` before refreshing `stask/Cargo.lock`. The product's stage does not change these sources.
 
 ```toml
 [dependencies]
-bpaf.workspace = true
-thiserror.workspace = true
-template-core.workspace = true
-template-stask.workspace = true
+bpaf = { version = "0.10.1", registry = "cargo-strict", default-features = false }
+template-core = { version = "0.17.1", registry = "cargo-strict" }
+template-stask = { version = "0.17.1", registry = "cargo-strict" }
+thiserror = { version = "2.1.1", registry = "cargo-strict" }
 ```
 
 ## Register the command
@@ -81,7 +81,7 @@ pub fn commands() -> Result<ExtensionCommandSet, RegistrationError> {
   .map_err(|error| RegistrationError::Parser(Box::new(error)))?;
 
   template_stask::registry(
-    "rust-template extensions",
+    "syn extensions",
     vec![release_notes],
     |command, context| match command {
       ProjectCommand::ReleaseNotes(ReleaseNotes {

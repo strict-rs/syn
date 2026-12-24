@@ -1,6 +1,6 @@
 [package]
 name = "syn"
-publish = ["strict"]
+publish = ["cargo-upgrade"]
 version = { workspace = true }
 authors = { workspace = true }
 categories = ["development-tools::procedural-macro-helpers", "parser-implementations"]
@@ -19,7 +19,7 @@ include = [
 ]
 keywords = ["macros", "syn"]
 license = { workspace = true }
-repository = "https://github.com/dtolnay/syn"
+repository = { workspace = true }
 rust-version = { workspace = true }
 
 [features]
@@ -37,8 +37,8 @@ proc-macro = ["proc-macro2/proc-macro", "quote?/proc-macro"]
 test = ["syn-test-suite/all-features"]
 
 [dependencies]
-proc-macro2 = { version = "1.0.107", default-features = false }
-quote = { version = "1.0.47", optional = true, default-features = false }
+proc-macro2 = { workspace = true }
+quote = { workspace = true, optional = true }
 unicode-ident = { workspace = true }
 
 [dev-dependencies]
@@ -60,8 +60,36 @@ walkdir = { workspace = true }
 [workspace.dependencies.syn]
 default-features = false
 path = "."
-version = "3.0.11"
-registry = "strict"
+version = "3.0.13"
+registry = "cargo-upgrade"
+
+[patch.crates-io]
+js-sys = { version = "0.3.109", registry = "cargo-upgrade" }
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { path = "." }
+thiserror = { version = "2.1.2", registry = "cargo-upgrade" }
+tracing = { version = "0.1.47", registry = "cargo-upgrade" }
+tracing-core = { version = "0.1.38", registry = "cargo-upgrade" }
+wasm-bindgen = { version = "0.2.132", registry = "cargo-upgrade" }
+wasm-bindgen-futures = { version = "0.4.82", registry = "cargo-upgrade" }
+web-sys = { version = "0.3.109", registry = "cargo-upgrade" }
+
+[patch.cargo-upgrade]
+syn = { path = "." }
+
+[patch."https://github.com/strict-rs/syn.git"]
+dump-syntax = { path = "examples/dump-syntax" }
+heapsize = { path = "examples/heapsize/heapsize" }
+heapsize-example = { path = "examples/heapsize/example" }
+heapsize_derive = { path = "examples/heapsize/heapsize_derive" }
+lazy-static-example = { path = "examples/lazy-static/example" }
+lazy_static = { path = "examples/lazy-static/lazy-static" }
+syn = { path = "." }
+syn-dev = { path = "dev" }
+syn-test-suite = { path = "tests/features" }
+trace-var = { path = "examples/trace-var/trace-var" }
+trace-var-example = { path = "examples/trace-var/example" }
 
 [[bench]]
 name = "rust"
@@ -106,7 +134,7 @@ resolver = "3"
 repository = "https://github.com/strict-rs/syn"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
 license = "MIT OR Apache-2.0"
-version = "3.0.11"
+version = "3.0.13"
 edition = "2024"
 rust-version = "1.100"
 
@@ -116,18 +144,20 @@ automod = "1"
 build-alert = "0.1"
 colored = "3"
 flate2 = "1"
-heapsize = { path = "examples/heapsize/heapsize" , version = "0.0.0" }
-heapsize_derive = { path = "examples/heapsize/heapsize_derive" , version = "0.0.0" }
+heapsize = { path = "examples/heapsize/heapsize" }
+heapsize_derive = { path = "examples/heapsize/heapsize_derive" }
 insta = "1"
-lazy_static = { path = "examples/lazy-static/lazy-static" , version = "0.0.0" }
+lazy_static = { path = "examples/lazy-static/lazy-static" }
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade", default-features = false }
+quote = { version = "1.0.50", registry = "cargo-upgrade", default-features = false }
 rayon = "1"
 ref-cast = "1"
 regex = "1"
 reqwest = { version = "0.13", features = ["blocking"] }
 rustversion = "1"
 syn-test-suite = { path = "tests/features" }
-tar = "0.4.46"
+tar = "0.4.47"
 termcolor = "1"
-trace-var = { path = "examples/trace-var/trace-var" , version = "0.0.0" }
+trace-var = { path = "examples/trace-var/trace-var" }
 unicode-ident = "1"
 walkdir = "3"
