@@ -1,5 +1,3 @@
 # stask
 
-This crate is the consumer-compiled repository-specific extension seam. It exposes only the guarded `x` router; every standard repository workflow is provided by the installed `template` binary and reached through the root `justfile`.
-
-`template-stask` tests the shared runner and empty registry. Consumers add tests for the commands they register.
+This private runner exposes the guarded `just x` command. Its registration test checks the `syn extensions` name and the single extension router. The runner's patches select the local parser for both crates.io and `cargo-upgrade` callers. Use the installed `template` executable for standard workflows.
