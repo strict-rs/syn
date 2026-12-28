@@ -8,19 +8,21 @@ This example adds `just x release-notes -- --since <REF>` without changing the `
 
 ## Add the parser dependency
 
-The root `[workspace.dependencies]` declares `template-stask`. Declare `bpaf`, `thiserror` and `template-core` there as well, then add all four to the `stask` dependencies. `bpaf` builds the parser, `template-core` renders the handler's output, and `thiserror` derives the typed registration errors.
+Extend `[dependencies]` in the independent `stask/Cargo.toml`. Keep `publish = false`. If the tests already use `template-core`, move its declaration from `[dev-dependencies]` when the handler needs it at runtime. Match the `bpaf` and `template-core` sources used by `template-stask` so the parser and handler share types. Check each provider on its declared index before refreshing `stask/Cargo.lock`. The runner prefers strict packages at every product stage. During initial publication, a compatible upgrade provider can supply a package that has no strict release yet.
 
 ```toml
 [dependencies]
-bpaf.workspace = true
-thiserror.workspace = true
-template-core.workspace = true
-template-stask.workspace = true
+bpaf = { version = "0.10.2", registry = "cargo-strict", default-features = false }
+template-core = { version = "0.17.2", registry = "cargo-strict" }
+template-stask = { version = "0.17.2", registry = "cargo-strict" }
+thiserror = { version = "2.1.2", registry = "cargo-strict" }
 ```
+
+Let the strict runtime select its compatible derive on the same index. Patch incoming requests for the runtime at their original sources. Refresh the runner lock and inspect the selected package IDs.
 
 ## Register the command
 
-Replace the empty registry in `stask/src/extensions.rs` with the parser, command, and handler.
+Replace the empty registry in `stask/src/extensions.rs` with a typed command and handler. Update the test's `Registration` alias to `Result<template_stask::ExtensionCommandSet, extensions::RegistrationError>` so the assertion retains both possible registration failures.
 
 ```rust
 //! Consumer-owned registry for `just x <name>` commands.
@@ -81,7 +83,7 @@ pub fn commands() -> Result<ExtensionCommandSet, RegistrationError> {
   .map_err(|error| RegistrationError::Parser(Box::new(error)))?;
 
   template_stask::registry(
-    "rust-template extensions",
+    "syn extensions",
     vec![release_notes],
     |command, context| match command {
       ProjectCommand::ReleaseNotes(ReleaseNotes {

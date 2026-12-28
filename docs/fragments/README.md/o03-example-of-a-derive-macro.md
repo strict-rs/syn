@@ -9,6 +9,8 @@ tokens back to the compiler to compile into the user's crate.
 
 [`TokenStream`]: https://doc.rust-lang.org/proc_macro/struct.TokenStream.html
 
+Configure the `cargo-upgrade` registry in Cargo, then select both dependencies from that registry. If your macro also declares `proc-macro2` directly, use the same registry for it so the parser and printer exchange the same token types.
+
 ```toml
 # Cargo.toml
 [package]
@@ -18,8 +20,8 @@ tokens back to the compiler to compile into the user's crate.
 proc-macro = true
 
 [dependencies]
-syn = "3"
-quote = "1"
+syn = { version = "3.0.13", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
 ```
 
 ```rust

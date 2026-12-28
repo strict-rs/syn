@@ -69,8 +69,8 @@
 //! proc-macro = true
 //!
 //! [dependencies]
-//! syn = "3"
-//! quote = "1"
+//! syn = { version = "3.0.13", registry = "cargo-upgrade" }
+//! quote = { version = "1.0.50", registry = "cargo-upgrade" }
 //! ```
 //!
 //! ```
@@ -364,7 +364,7 @@
 //! compile and work for downstream users in the interim.
 
 #![no_std]
-#![doc(html_root_url = "https://docs.rs/syn/3.0.10")]
+#![doc(html_root_url = "https://docs.rs/syn/3.0.12")]
 #![cfg_attr(docsrs, feature(doc_cfg), doc(auto_cfg = false))]
 #![deny(unsafe_op_in_unsafe_fn)]
 #![allow(non_camel_case_types)]
@@ -722,8 +722,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["fold", "full"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["fold", "full"] }
     ///
     /// use quote::quote;
     /// use syn::fold::{fold_expr, Fold};
@@ -804,8 +804,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["full", "visit"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["full", "visit"] }
     ///
     /// use quote::quote;
     /// use syn::visit::{self, Visit};
@@ -924,8 +924,8 @@ mod r#gen {
     ///
     /// ```
     /// // [dependencies]
-    /// // quote = "1"
-    /// // syn = { version = "3", features = ["full", "visit-mut"] }
+    /// // quote = { version = "1.0.50", registry = "cargo-upgrade" }
+    /// // syn = { version = "3.0.13", registry = "cargo-upgrade", features = ["full", "visit-mut"] }
     ///
     /// use quote::quote;
     /// use syn::visit_mut::{self, VisitMut};
@@ -1129,4 +1129,54 @@ pub fn parse_file(mut content: &str) -> Result<File> {
     let mut file: File = parse_str(content)?;
     file.shebang = shebang;
     Ok(file)
+}
+
+#[cfg(all(test, feature = "full", feature = "parsing", feature = "printing"))]
+mod tests {
+    use crate::{ConstParam, Expr, GenericArgument, Type, parse_str};
+    use alloc::string::ToString as _;
+    use quote::ToTokens as _;
+
+    #[test]
+    fn forced_builtins_keep_their_tokens_in_expressions_and_types() -> crate::Result<()> {
+        for source in [
+            "k#offset_of(Record, field)",
+            "builtin # offset_of(Record, field)",
+        ] {
+            let input = source.parse::<proc_macro2::TokenStream>()?;
+            let expression = crate::parse2::<Expr>(input.clone())?;
+            let ty = crate::parse2::<Type>(input.clone())?;
+            assert!(matches!(expression, Expr::Verbatim(_)));
+            assert!(matches!(ty, Type::Verbatim(_)));
+            assert_eq!(expression.to_token_stream().to_string(), input.to_string());
+            assert_eq!(ty.to_token_stream().to_string(), input.to_string());
+        }
+        assert!(matches!(
+            parse_str::<Expr>("offset_of(Record, field)")?,
+            Expr::Call(_)
+        ));
+        assert!(parse_str::<Type>("k#0()").is_err());
+        assert!(parse_str::<Expr>("'k#static").is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn const_blocks_remain_unwrapped_in_arguments_and_defaults() -> crate::Result<()> {
+        let argument = parse_str::<GenericArgument>("const { 1 }")?;
+        let associated = parse_str::<GenericArgument>("N = const { 2 }")?;
+        let parameter = parse_str::<ConstParam>("const N: usize = const { 3 }")?;
+        assert!(matches!(argument, GenericArgument::Const(Expr::Const(_))));
+        assert!(matches!(&associated, GenericArgument::AssocConst(binding)
+            if matches!(binding.value, Expr::Const(_))));
+        assert!(matches!(parameter.default, Some((_, Expr::Const(_)))));
+        assert_eq!(argument.to_token_stream().to_string(), "const { 1 }");
+        assert_eq!(associated.to_token_stream().to_string(), "N = const { 2 }");
+        assert_eq!(
+            parameter.to_token_stream().to_string(),
+            "const N : usize = const { 3 }"
+        );
+        assert!(parse_str::<GenericArgument>("const 1").is_err());
+        assert!(parse_str::<ConstParam>("const N: usize = const").is_err());
+        Ok(())
+    }
 }

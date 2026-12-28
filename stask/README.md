@@ -2,9 +2,7 @@
 
 # stask
 
-This crate is the consumer-compiled repository-specific extension seam. It exposes only the guarded `x` router; every standard repository workflow is provided by the installed `template` binary and reached through the root `justfile`.
-
-`template-stask` tests the shared runner and empty registry. Consumers add tests for the commands they register.
+This private runner exposes the guarded `just x` command. Its registration test checks the `syn extensions` name and the single extension router. The runner's patches select the local parser for both crates.io and `cargo-upgrade` callers. Use the installed `template` executable for standard workflows.
 
 ## Entry Point
 
@@ -22,7 +20,9 @@ Edit `docs/fragments/stask/AGENTS.md/*.md` and `docs/fragments/stask/README.md/*
 
 ```text
 stask/
-|-- Cargo.toml          # depends on the shared template-stask runner
+|-- Cargo.toml          # private workspace, runner dependencies, patches, and lints
+|-- Cargo.lock          # resolved runner graph
+|-- clippy.toml         # runner lint baseline and graph-specific allowances
 |-- README.md           # generated from branch guidance plus local overlays
 |-- AGENTS.md           # generated maintainer guidance
 `-- src/
@@ -41,6 +41,6 @@ Changes needed by more than one repository belong in the capability-owning `temp
 
 ## Workspace Setup
 
-The root `justfile` dispatches standard workflows to the installed `template` executable. `just x` compiles the consumer runner against `template-stask`. When a local command uses `template-core` APIs, declare `template-core` in the root `[workspace.dependencies]` and add it to the runner with `template-core.workspace = true`.
+The root `justfile` dispatches standard workflows to the installed `template` executable. `just x` selects `stask/Cargo.toml` and compiles the private runner against a published `template-stask`. Declare extension dependencies directly in that manifest. When a handler uses `template-core`, select the same release and registry as the runner. Refresh and commit `stask/Cargo.lock` with the manifest.
 
 Run `just init` once to install developer tools and the `template precommit` hook launcher.

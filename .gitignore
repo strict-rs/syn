@@ -21,3 +21,4 @@ cov/
 Thumbs.db
 .envrc
 .direnv/
+/stask/target/

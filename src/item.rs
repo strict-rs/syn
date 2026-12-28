@@ -1058,10 +1058,9 @@ ast_struct! {
     /// The variadic argument of a foreign function.
     ///
     /// ```rust
-    /// # struct c_char;
-    /// # struct c_int;
+    /// # use core::ffi::{c_char, c_int};
     /// #
-    /// extern "C" {
+    /// unsafe extern "C" {
     ///     fn printf(format: *const c_char, ...) -> c_int;
     ///     //                               ^^^
     /// }

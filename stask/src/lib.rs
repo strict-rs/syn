@@ -10,5 +10,38 @@ pub mod extensions;
 /// Run the guarded repository-specific extension surface.
 #[must_use = "return the extension command's exit status from the process entry point"]
 pub fn run() -> ExitCode {
-  template_stask::run_with_extensions(extensions::commands())
+    template_stask::run_with_extensions(extensions::commands())
+}
+
+#[cfg(test)]
+mod tests {
+    use strict_test_support::PredicateFailure;
+    use strict_test_support::ensure_that;
+    use template_core::cli::command::CommandSurface;
+
+    use super::extensions;
+
+    /// Retain the complete native registration result on failure.
+    type Registration = template_stask::RegistryResult<()>;
+
+    #[test]
+    fn extension_registry_exposes_only_the_local_x_router()
+    -> Result<(), Box<PredicateFailure<Registration>>> {
+        ensure_that(
+            extensions::commands(),
+            "the registry must expose only the local x router",
+            |registration| {
+                let Ok(commands) = registration.as_ref() else {
+                    return false;
+                };
+                commands.name() == "syn extensions"
+                    && matches!(
+                        commands.descriptors().as_slice(),
+                        [router] if router.name() == "x" && router.surface() == CommandSurface::StaskExtension
+                    )
+            },
+        )
+        .map(drop)
+        .map_err(Box::new)
+    }
 }
